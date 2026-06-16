@@ -1,0 +1,12 @@
+target/
+.allure/
+allure-results/
+.idea/
+.vscode/
+*.iml
+*.log
+test-results/
+playwright-report/
+traces/
+screenshots/
+videos/

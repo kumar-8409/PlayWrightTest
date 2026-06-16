@@ -1,0 +1,47 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Playwright Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Install Playwright browsers
+        run: mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps"
+
+      - name: Run Playwright tests
+        id: tests
+        continue-on-error: true
+        run: mvn test -Dheadless=true
+
+      - name: Generate Allure HTML report
+        if: always()
+        run: mvn allure:report
+
+      - name: Upload Allure HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-html-report
+          path: target/site/allure-maven-plugin
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Fail when tests fail
+        if: steps.tests.outcome == 'failure'
+        run: exit 1
